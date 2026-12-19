@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="qualia-dashboard" content="1" />
+  <title>Behind the Walls, the Suns Remain — For a Friend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=IM+Fell+English:ital@0;1&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-deep: #0f0906;
+      --bg-mid: #1d120b;
+      --bg-warm: #352012;
+      --parchment-light: #f6ebd4;
+      --parchment-mid: #ead7b3;
+      --parchment-edge: #cfb182;
+      --ink-dark: #25170e;
+      --ink-soft: #503724;
+      --gold: #d4a657;
+      --gold-bright: #f2d593;
+      --gold-dim: #8a6630;
+      --wax: #852222;
+      --wax-dark: #541212;
+      --glow-alpha: 0.22;
+    }
+
+    body.dawn-mode {
+      --bg-deep: #1d1108;
+      --bg-mid: #3a210f;
+      --bg-warm: #6d3d18;
+      --gold: #e6b85c;
+      --gold-bright: #ffebb0;
+      --glow-alpha: 0.42;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--ink-dark);
+      font-family: "Cormorant Garamond", "IM Fell English", Georgia, "Times New Roman", serif;
+      overflow-x: hidden;
+      transition: background-color 1.4s ease;
+    }
+
+    /* Atmospheric Old Library Backdrop */
+    .library-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 18%, rgba(235, 175, 85, var(--glow-alpha)), transparent 65%),
+        radial-gradient(circle at 18% 82%, rgba(168, 95, 38, 0.18), transparent 48%),
+        radial-gradient(circle at 84% 76%, rgba(196, 128, 52, 0.16), transparent 50%),
+        linear-gradient(180deg, var(--bg-warm) 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      transition: background 1.4s ease;
+    }
+
+    /* Subtle antique library arch silhouette in background */
+    .library-arches {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          transparent 0,
+          transparent 180px,
+          rgba(212, 166, 87, 0.08) 180px,
+          rgba(212, 166, 87, 0.08) 182px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          transparent 0,
+          transparent 54px,
+          rgba(0, 0, 0, 0.25) 54px,
+          rgba(0, 0, 0, 0.25) 57px
+        );
+    }
+
+    /* Dawn sunbeams overlay */
+    .sunbeams {
+      position: fixed;
+      inset: -20%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.22;
+      background: conic-gradient(
+        from 215deg at 50% 0%,
+        transparent 0deg,
+        rgba(255, 224, 140, 0.14) 12deg,
+        transparent 24deg,
+        rgba(255, 206, 112, 0.12) 38deg,
+        transparent 52deg,
+        rgba(255, 226, 152, 0.15) 66deg,
+        transparent 80deg,
+        rgba(255, 200, 100, 0.1) 96deg,
+        transparent 112deg,
+        transparent 360deg
+      );
+      filter: blur(18px);
+      transform-origin: 50% 0%;
+      animation: breatheBeams 14s ease-in-out infinite alternate;
+      transition: opacity 1.4s ease;
+    }
+
+    body.dawn-mode .sunbeams {
+      opacity: 0.65;
+    }
+
+    @keyframes breatheBeams {
+      0% {
+        transform: rotate(-3deg) scale(1);
+      }
+      100% {
+        transform: rotate(3deg) scale(1.06);
+      }
+    }
+
+    /* Fullscreen Flying Books Canvases */
+    #books-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #books-fg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* Vignette framing */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 7;
+      pointer-events: none;
+      box-shadow: inset 0 0 140px rgba(6, 3, 1, 0.85);
+    }
+
+    /* Floating Brass Controls */
+    .brass-bar {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      max-width: calc(100vw - 36px);
+    }
+
+    .brass-btn {
+      appearance: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 166, 87, 0.45);
+      background: rgba(24, 14, 8, 0.78);
+      backdrop-filter: blur(8px);
+      color: var(--gold-bright);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 232, 179, 0.14);
+      transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .brass-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold-bright);
+      background: rgba(44, 26, 13, 0.9);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 14px rgba(230, 184, 92, 0.25);
+    }
+
+    .brass-btn:active {
+      transform: translateY(0);
+    }
+
+    .brass-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Hint pill bottom-left */
+    .sky-hint {
+      position: fixed;
+      bottom: 16px;
+      left: 18px;
+      z-index: 15;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 166, 87, 0.26);
+      background: rgba(18, 10, 6, 0.65);
+      backdrop-filter: blur(6px);
+      color: rgba(242, 213, 147, 0.8);
+      font-size: 0.86rem;
+      font-style: italic;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    /* Main Layout */
+    .stage {
+      position: relative;
+      z-index: 4;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 86px 20px 84px;
+    }
+
+    /* Illuminated Manuscript / Antique Folio Card */
+    .folio {
+      position: relative;
+      width: min(740px, 100%);
+      padding: clamp(36px, 6vw, 68px) clamp(26px, 6.5vw, 76px);
+      border-radius: 6px;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 251, 240, 0.72), transparent 55%),
+        radial-gradient(circle at 86% 88%, rgba(168, 126, 72, 0.24), transparent 55%),
+        linear-gradient(155deg, var(--parchment-light) 0%, var(--parchment-mid) 56%, var(--parchment-edge) 100%);
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.78),
+        0 10px 30px rgba(0, 0, 0, 0.55),
+        inset 0 0 65px rgba(102, 66, 28, 0.36),
+        inset 0 0 0 1px rgba(255, 246, 224, 0.55);
+      border: 1px solid rgba(138, 102, 48, 0.65);
+      animation: folioAppear 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Stacked antique pages illusion behind the folio */
+    .folio::before,
+    .folio::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 6px;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .folio::before {
+      background: #d9bf94;
+      transform: translate(7px, 8px) rotate(0.7deg);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(94, 63, 27, 0.4);
+    }
+
+    .folio::after {
+      background: #c7a675;
+      transform: translate(-6px, 11px) rotate(-0.8deg);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(79, 51, 22, 0.4);
+    }
+
+    @keyframes folioAppear {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Paper grain overlay */
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      border-radius: 6px;
+      pointer-events: none;
+      opacity: 0.24;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    }
+
+    /* Double Ornamental Border inside parchment */
+    .inner-frame {
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(122, 85, 36, 0.48);
+      pointer-events: none;
+      border-radius: 2px;
+    }
+
+    .inner-frame::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px double rgba(122, 85, 36, 0.34);
+    }
+
+    /* Corner Filigrees */
+    .corner {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      color: #825c28;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .corner-tl { top: 20px; left: 20px; }
+    .corner-tr { top: 20px; right: 20px; transform: scaleX(-1); }
+    .corner-bl { bottom: 20px; left: 20px; transform: scaleY(-1); }
+    .corner-br { bottom: 20px; right: 20px; transform: scale(-1); }
+
+    /* Header Section */
+    .folio-header {
+      position: relative;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .sun-emblem {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      color: #9b6c26;
+      filter: drop-shadow(0 0 8px rgba(212, 166, 87, 0.35));
+      animation: slowSpin 48s linear infinite;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .dedication {
+      font-family: "IM Fell English", "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+
+    h1.poem-title {
+      font-family: "Cinzel Decorative", "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.55rem, 3.6vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink-dark);
+      letter-spacing: 0.03em;
+      text-shadow: 0 1px 0 rgba(255, 248, 232, 0.7);
+    }
+
+    .epigraph {
+      margin: 18px auto 0;
+      max-width: 520px;
+      font-style: italic;
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: #5c4028;
+      padding: 12px 18px;
+      border-top: 1px solid rgba(138, 102, 48, 0.35);
+      border-bottom: 1px solid rgba(138, 102, 48, 0.35);
+    }
+
+    .epigraph span {
+      display: block;
+      margin-top: 5px;
+      font-style: normal;
+      font-size: 0.84rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #7b5733;
+    }
+
+    /* Poem Body */
+    .poem-body {
+      position: relative;
+      max-width: 530px;
+      margin: 0 auto;
+    }
+
+    .stanza {
+      position: relative;
+      margin-bottom: 26px;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: clamp(1.16rem, 2.1vw, 1.36rem);
+      line-height: 1.72;
+      color: var(--ink-dark);
+      opacity: 0;
+      transform: translateY(14px);
+      animation: stanzaFade 0.9s ease forwards;
+      transition: background 0.35s ease, transform 0.35s ease;
+    }
+
+    .stanza:hover {
+      background: rgba(212, 166, 87, 0.11);
+    }
+
+    .stanza:nth-child(1) { animation-delay: 0.25s; }
+    .stanza:nth-child(2) { animation-delay: 0.55s; }
+    .stanza:nth-child(3) { animation-delay: 0.85s; }
+    .stanza:nth-child(4) { animation-delay: 1.15s; }
+    .stanza:nth-child(5) { animation-delay: 1.45s; }
+
+    @keyframes stanzaFade {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stanza-num {
+      display: block;
+      font-family: "Cinzel Decorative", Georgia, serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: #8b6532;
+      margin-bottom: 4px;
+      opacity: 0.78;
+    }
+
+    .stanza p {
+      margin: 0;
+    }
+
+    /* Illuminated Drop Cap on First Stanza */
+    .stanza-first p::first-letter {
+      float: left;
+      font-family: "Cinzel Decorative", Georgia, serif;
+      font-size: 3.6rem;
+      line-height: 0.82;
+      padding: 6px 11px 2px 2px;
+      color: #7d2222;
+      text-shadow: 1px 1px 0 rgba(212, 166, 87, 0.65);
+    }
+
+    .stanza-final {
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    /* Ornamental Divider */
+    .flourish-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 26px auto 22px;
+      color: #8c632b;
+      opacity: 0.85;
+    }
+
+    .flourish-divider::before,
+    .flourish-divider::after {
+      content: "";
+      height: 1px;
+      width: 90px;
+      background: linear-gradient(90deg, transparent, rgba(138, 102, 48, 0.65), transparent);
+    }
+
+    /* Footer & Interactive Wax Seal */
+    .folio-footer {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .signature-line {
+      font-style: italic;
+      font-size: 1.08rem;
+      color: var(--ink-soft);
+    }
+
+    .wax-seal-btn {
+      position: relative;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-soft);
+      font-family: inherit;
+    }
+
+    .wax-seal {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, #b63b3b 0%, var(--wax) 45%, var(--wax-dark) 100%);
+      box-shadow:
+        0 6px 16px rgba(42, 12, 8, 0.55),
+        inset 0 2px 4px rgba(255, 196, 180, 0.35),
+        inset 0 -4px 8px rgba(32, 4, 4, 0.65);
+      display: grid;
+      place-items: center;
+      color: #f3d6a2;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+    }
+
+    .wax-seal::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(243, 214, 162, 0.45);
+    }
+
+    .wax-seal-btn:hover .wax-seal {
+      transform: scale(1.07) rotate(-4deg);
+      box-shadow:
+        0 10px 22px rgba(42, 12, 8, 0.62),
+        0 0 18px rgba(212, 166, 87, 0.35),
+        inset 0 2px 4px rgba(255, 196, 180, 0.4);
+    }
+
+    .wax-label {
+      font-size: 0.9rem;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      color: #6b4b2b;
+    }
+
+    /* Hidden Postscript Envelope Note */
+    .secret-note {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.7s ease, opacity 0.6s ease, margin-top 0.5s ease;
+      width: min(480px, 100%);
+    }
+
+    .secret-note.open {
+      max-height: 260px;
+      opacity: 1;
+      margin-top: 6px;
+    }
+
+    .secret-note-inner {
+      padding: 16px 20px;
+      border-radius: 4px;
+      border: 1px dashed rgba(133, 34, 34, 0.45);
+      background: rgba(255, 249, 236, 0.58);
+      font-style: italic;
+      font-size: 1.06rem;
+      line-height: 1.62;
+      color: #3b2416;
+    }
+
+    /* Floating whisper toast when clicking a flying book */
+    .whisper-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 30;
+      max-width: min(520px, calc(100vw - 32px));
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(230, 184, 92, 0.55);
+      background: rgba(22, 13, 8, 0.88);
+      backdrop-filter: blur(10px);
+      color: var(--gold-bright);
+      font-style: italic;
+      font-size: 1.02rem;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .whisper-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Personalize Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(8, 4, 2, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(440px, 100%);
+      padding: 28px 26px;
+      border-radius: 6px;
+      background: linear-gradient(160deg, var(--parchment-light), var(--parchment-mid));
+      border: 1px solid rgba(138, 102, 48, 0.7);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+      color: var(--ink-dark);
+    }
+
+    .modal-card h2 {
+      font-family: "Cinzel Decorative", Georgia, serif;
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-card p {
+      font-size: 0.98rem;
+      color: var(--ink-soft);
+      margin-bottom: 16px;
+      font-style: italic;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--ink-soft);
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 4px;
+      border: 1px solid rgba(138, 102, 48, 0.55);
+      background: rgba(255, 251, 242, 0.8);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--ink-dark);
+      outline: none;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--wax);
+      box-shadow: 0 0 0 2px rgba(133, 34, 34, 0.14);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .parchment-btn {
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1rem;
+      font-weight: 600;
+      border: 1px solid rgba(138, 102, 48, 0.55);
+      background: transparent;
+      color: var(--ink-dark);
+    }
+
+    .parchment-btn.primary {
+      background: var(--wax);
+      border-color: var(--wax-dark);
+      color: #f8e9cb;
+    }
+
+    .parchment-btn.primary:hover {
+      background: #9a2a2a;
+    }
+
+    @media (max-width: 640px) {
+      .brass-bar {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        justify-content: center;
+      }
+      .brass-btn {
+        padding: 7px 11px;
+        font-size: 0.86rem;
+      }
+      .stage {
+        padding: 96px 14px 72px;
+      }
+      .sky-hint {
+        display: none;
+      }
+      .corner {
+        width: 32px;
+        height: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="library-backdrop"></div>
+  <div class="library-arches"></div>
+  <div class="sunbeams"></div>
+
+  <canvas id="books-bg-canvas" aria-hidden="true"></canvas>
+
+  <nav class="brass-bar" aria-label="Page controls">
+    <button class="brass-btn" id="btn-release" title="Release a flock of flying books">
+      <svg viewBox="0 0 24 24"><path d="M2 6s4-2 10 1c6-3 10-1 10-1v13s-4-2-10 1c-6-3-10-1-10-1z"/><path d="M12 7v13"/></svg>
+      Release Books
+    </button>
+    <button class="brass-btn" id="btn-dawn" title="Shift between candlelit dusk and golden dawn">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <span id="dawn-label">Light the Suns</span>
+    </button>
+    <button class="brass-btn" id="btn-chime" title="Toggle soft antique harp chimes">
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span id="chime-label">Chimes: Off</span>
+    </button>
+    <button class="brass-btn" id="btn-personalize" title="Add your friend's name and a personal note">
+      <svg viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+      Inscribe Name
+    </button>
+  </nav>
+
+  <main class="stage">
+    <article class="folio" aria-label="Poem dedicated to a friend">
+      <div class="paper-grain"></div>
+      <div class="inner-frame"></div>
+
+      <!-- Antique Filigree Corners -->
+      <svg class="corner corner-tl" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M4 54 V12 Q4 4 12 4 H54" />
+        <path d="M12 46 V18 Q12 12 18 12 H46" opacity="0.65" />
+        <path d="M4 22 C16 22 22 16 22 4" />
+        <circle cx="14" cy="14" r="2.2" fill="currentColor" />
+      </svg>
+      <svg class="corner corner-tr" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M4 54 V12 Q4 4 12 4 H54" />
+        <path d="M12 46 V18 Q12 12 18 12 H46" opacity="0.65" />
+        <path d="M4 22 C16 22 22 16 22 4" />
+        <circle cx="14" cy="14" r="2.2" fill="currentColor" />
+      </svg>
+      <svg class="corner corner-bl" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M4 54 V12 Q4 4 12 4 H54" />
+        <path d="M12 46 V18 Q12 12 18 12 H46" opacity="0.65" />
+        <path d="M4 22 C16 22 22 16 22 4" />
+        <circle cx="14" cy="14" r="2.2" fill="currentColor" />
+      </svg>
+      <svg class="corner corner-br" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M4 54 V12 Q4 4 12 4 H54" />
+        <path d="M12 46 V18 Q12 12 18 12 H46" opacity="0.65" />
+        <path d="M4 22 C16 22 22 16 22 4" />
+        <circle cx="14" cy="14" r="2.2" fill="currentColor" />
+      </svg>
+
+      <header class="folio-header">
+        <!-- Antique Sun Emblem -->
+        <svg class="sun-emblem" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="50" cy="50" r="15" />
+          <circle cx="50" cy="50" r="21" stroke-dasharray="2 3" opacity="0.7" />
+          <g stroke-linecap="round">
+            <path d="M50 6 V22 M50 78 V94 M6 50 H22 M78 50 H94" />
+            <path d="M19 19 L30 30 M70 70 L81 81 M81 19 L70 30 M30 70 L19 81" />
+            <path d="M33 9 L39 24 M61 76 L67 91 M9 67 L24 61 M76 39 L91 33" opacity="0.65" />
+            <path d="M67 9 L61 24 M39 76 L33 91 M9 33 L24 39 M76 61 L91 67" opacity="0.65" />
+          </g>
+        </svg>
+
+        <div class="dedication" id="dedication-text">For a dear friend, on a heavy day</div>
+        <h1 class="poem-title">Behind the Walls, the Suns Remain</h1>
+
+        <blockquote class="epigraph">
+          “One could not count the moons that shimmer on her roofs,<br />
+          Or the thousand splendid suns that hide behind her walls.”
+          <span>Saib-e-Tabrizi · Inspired by A Thousand Splendid Suns</span>
+        </blockquote>
+      </header>
+
+      <section class="poem-body">
+        <div class="stanza stanza-first">
+          <span class="stanza-num">I</span>
+          <p>
+            When evening settles heavy as old stone,<br />
+            and every quiet room feels built of shade,<br />
+            remember how the hardest winters pass<br />
+            without unmaking what the heart has made.
+          </p>
+        </div>
+
+        <div class="stanza">
+          <span class="stanza-num">II</span>
+          <p>
+            In courtyards weathered by the wind and dust,<br />
+            the patient roots keep faith beneath the snow;<br />
+            a single lantern by a cup of tea<br />
+            holds more of morning than the dark can know.
+          </p>
+        </div>
+
+        <div class="stanza">
+          <span class="stanza-num">III</span>
+          <p>
+            You were not made to hold the sky alone,<br />
+            or count your strength by every weight you bore.<br />
+            The quiet grace stitched deep into your days<br />
+            has brought you safely through the storm before.
+          </p>
+        </div>
+
+        <div class="stanza">
+          <span class="stanza-num">IV</span>
+          <p>
+            Look closely when the walls feel built too high:<br />
+            no stone has ever learned to keep out light.<br />
+            A thousand moons still shimmer on the roofs<br />
+            to guide you gently through the heavy night.
+          </p>
+        </div>
+
+        <div class="stanza stanza-final">
+          <span class="stanza-num">V</span>
+          <p>
+            So set your burdens down a little while,<br />
+            and let the tired heart remember spring:<br />
+            behind the walls, a thousand splendid suns<br />
+            are waiting for the light you always bring.
+          </p>
+        </div>
+      </section>
+
+      <div class="flourish-divider" aria-hidden="true">✦ ❧ ✦</div>
+
+      <footer class="folio-footer">
+        <div class="signature-line" id="signature-text">With warmth, always in your corner</div>
+
+        <button class="wax-seal-btn" id="wax-seal-btn" aria-expanded="false">
+          <span class="wax-seal" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" />
+            </svg>
+          </span>
+          <span class="wax-label" id="wax-label">Break the seal for a quiet postscript</span>
+        </button>
+
+        <div class="secret-note" id="secret-note">
+          <div class="secret-note-inner" id="secret-note-text">
+            Even on the days when you feel small or worn out, you are still the kind of person people feel grateful to know. Take all the rest you need tonight — the sun is not done with your story.
+          </div>
+        </div>
+      </footer>
+    </article>
+  </main>
+
+  <canvas id="books-fg-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="sky-hint">Click anywhere in the sky to send another winged book into flight</div>
+  <div class="whisper-toast" id="whisper-toast" role="status" aria-live="polite"></div>
+
+  <!-- Personalize Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 id="modal-title">Inscribe This Folio</h2>
+      <p>Personalize the dedication and sealed postscript for your friend.</p>
+      <div class="field">
+        <label for="input-to">Friend's Name (Dedication)</label>
+        <input id="input-to" type="text" placeholder="e.g., Maya" maxlength="40" />
+      </div>
+      <div class="field">
+        <label for="input-from">Signed By</label>
+        <input id="input-from" type="text" placeholder="e.g., Sal" maxlength="40" />
+      </div>
+      <div class="field">
+        <label for="input-note">Sealed Postscript</label>
+        <textarea id="input-note" rows="3" maxlength="260" placeholder="Write a gentle note behind the wax seal..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="parchment-btn" id="btn-cancel-modal">Cancel</button>
+        <button class="parchment-btn primary" id="btn-save-modal">Inscribe</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. Flying Antique Books, Loose Pages & Golden Dust Engine
+      // ============================================================
+      const bgCanvas = document.getElementById("books-bg-canvas");
+      const fgCanvas = document.getElementById("books-fg-canvas");
+      const bgCtx = bgCanvas.getContext("2d");
+      const fgCtx = fgCanvas.getContext("2d");
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        for (const c of [bgCanvas, fgCanvas]) {
+          c.width = Math.floor(W * dpr);
+          c.height = Math.floor(H * dpr);
+          c.style.width = W + "px";
+          c.style.height = H + "px";
+        }
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      const mouse = { x: W * 0.5, y: H * 0.4, active: false };
+      window.addEventListener("pointermove", (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      });
+
+      // Antique book leather cover palettes
+      const COVER_PALETTES = [
+        { cover: "#6b2320", trim: "#d7ad61", ribbon: "#9f2a2a" }, // Oxblood crimson
+        { cover: "#233c2e", trim: "#cfb06a", ribbon: "#b8893a" }, // Antique forest
+        { cover: "#252f47", trim: "#d9b974", ribbon: "#8f2c2c" }, // Midnight indigo
+        { cover: "#5b371d", trim: "#e0be79", ribbon: "#a5382b" }, // Aged chestnut
+        { cover: "#4b2839", trim: "#d4ac64", ribbon: "#c89643" }, // Deep plum
+        { cover: "#6e4c21", trim: "#ebd094", ribbon: "#7f2323" }  // Burnished ochre
+      ];
+
+      const WHISPERS = [
+        "Even the longest winter makes way for the courtyard spring.",
+        "Behind every heavy wall, a thousand splendid suns wait.",
+        "A single lantern in the dark is enough to find the path.",
+        "You do not have to carry tonight alone.",
+        "The moons still shimmer on the roofs, even when the sky feels dim.",
+        "Rest is not defeat; it is how roots survive the frost.",
+        "Your quiet kindness has mattered more than you know.",
+        "Every worn page turns eventually toward morning."
+      ];
+
+      const books = [];
+      const pages = [];
+      const sparks = [];
+      const dust = [];
+
+      function rand(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      class FlyingBook {
+        constructor(opts = {}) {
+          this.layer = opts.layer ?? (Math.random() < 0.24 ? "fg" : "bg");
+          this.depth = this.layer === "fg" ? rand(1.05, 1.35) : rand(0.38, 0.96);
+          this.size = (opts.size ?? rand(26, 44)) * this.depth;
+          this.direction = opts.direction ?? (Math.random() < 0.5 ? 1 : -1);
+
+          if (opts.x !== undefined && opts.y !== undefined) {
+            this.x = opts.x;
+            this.y = opts.y;
+          } else if (opts.initial) {
+            this.x = rand(-60, W + 60);
+            this.y = rand(-40, H + 40);
+          } else {
+            this.x = this.direction > 0 ? -this.size * 2.5 : W + this.size * 2.5;
+            this.y = rand(H * 0.05, H * 0.92);
+          }
+
+          this.vx = (opts.vx ?? rand(0.35, 1.05) * this.depth) * this.direction;
+          this.vy = opts.vy ?? rand(-0.22, 0.16);
+          this.flapPhase = rand(0, Math.PI * 2);
+          this.flapSpeed = rand(0.032, 0.058) * (1.25 - this.depth * 0.2);
+          this.bobPhase = rand(0, Math.PI * 2);
+          this.bobAmp = rand(0.18, 0.55);
+          this.tilt = rand(-0.26, 0.26);
+          this.palette = COVER_PALETTES[Math.floor(Math.random() * COVER_PALETTES.length)];
+          this.opacity = this.layer === "fg" ? rand(0.72, 0.92) : rand(0.45, 0.88);
+          this.pageFlutter = rand(0.7, 1.25);
+        }
+
+        update(t) {
+          this.flapPhase += this.flapSpeed;
+          this.bobPhase += 0.015;
+
+          const lift = Math.sin(this.flapPhase) * 0.22;
+          this.x += this.vx;
+          this.y += this.vy + Math.sin(this.bobPhase) * this.bobAmp - lift * 0.6;
+
+          // Gentle reaction to cursor breeze
+          if (mouse.active) {
+            const dx = this.x - mouse.x;
+            const dy = this.y - mouse.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < 26000 && distSq > 1) {
+              const dist = Math.sqrt(distSq);
+              const force = (1 - dist / 162) * 0.35 * this.depth;
+              this.x += (dx / dist) * force;
+              this.y += (dy / dist) * force - 0.12;
+              this.flapPhase += 0.03;
+            }
+          }
+
+          // Wrap smoothly around viewport
+          const pad = this.size * 3;
+          if (this.direction > 0 && this.x > W + pad) {
+            this.x = -pad;
+            this.y = rand(H * 0.05, H * 0.92);
+          } else if (this.direction < 0 && this.x < -pad) {
+            this.x = W + pad;
+            this.y = rand(H * 0.05, H * 0.92);
+          }
+
+          if (this.y < -pad) this.y = H + pad * 0.5;
+          if (this.y > H + pad) this.y = -pad * 0.5;
+        }
+
+        draw(ctx) {
+          const flap = Math.sin(this.flapPhase);
+          const wingAngle = flap * 0.52 + 0.12;
+          const s = this.size;
+
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.rotate(this.tilt + this.vx * 0.08 + flap * 0.06);
+          ctx.scale(this.direction, 1);
+          ctx.globalAlpha = this.opacity;
+
+          // Soft warm ambient halo behind near books
+          if (this.depth > 0.78) {
+            const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, s * 1.45);
+            halo.addColorStop(0, "rgba(244, 206, 128, 0.18)");
+            halo.addColorStop(1, "rgba(244, 206, 128, 0)");
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(0, 0, s * 1.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Trailing silk bookmark ribbon
+          ctx.beginPath();
+          ctx.moveTo(0, s * 0.16);
+          ctx.quadraticCurveTo(
+            -s * 0.25,
+            s * 0.58 + Math.sin(this.flapPhase * 1.4) * s * 0.14,
+            -s * 0.55,
+            s * 0.78 + Math.cos(this.flapPhase * 1.2) * s * 0.16
+          );
+          ctx.strokeStyle = this.palette.ribbon;
+          ctx.lineWidth = Math.max(1.2, s * 0.055);
+          ctx.stroke();
+
+          // Helper to draw one leather wing + layered parchment pages
+          const drawWing = (side) => {
+            ctx.save();
+            ctx.rotate(side * (-wingAngle));
+
+            const w = s * 1.15;
+            const h = s * 0.62;
+            const liftY = -Math.sin(this.flapPhase) * s * 0.18;
+
+            // Leather cover underneath
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(side * w * 0.55, -h * 0.52 + liftY, side * w, -h * 0.22 + liftY);
+            ctx.lineTo(side * w * 0.88, h * 0.52 + liftY * 0.5);
+            ctx.quadraticCurveTo(side * w * 0.45, h * 0.26, 0, h * 0.34);
+            ctx.closePath();
+            ctx.fillStyle = this.palette.cover;
+            ctx.fill();
+            ctx.strokeStyle = this.palette.trim;
+            ctx.lineWidth = Math.max(0.8, s * 0.03);
+            ctx.stroke();
+
+            // Lower page block
+            ctx.beginPath();
+            ctx.moveTo(0, -s * 0.03);
+            ctx.quadraticCurveTo(side * w * 0.52, -h * 0.65 + liftY * 1.1, side * w * 0.94, -h * 0.3 + liftY * 1.1);
+            ctx.lineTo(side * w * 0.84, h * 0.4 + liftY * 0.55);
+            ctx.quadraticCurveTo(side * w * 0.42, h * 0.15, 0, h * 0.25);
+            ctx.closePath();
+            ctx.fillStyle = "#e6d2ad";
+            ctx.fill();
+
+            // Upper fluttering page sheet
+            const flutter = Math.sin(this.flapPhase * 1.15 - 0.5) * s * 0.12 * this.pageFlutter;
+            ctx.beginPath();
+            ctx.moveTo(0, -s * 0.05);
+            ctx.quadraticCurveTo(side * w * 0.48, -h * 0.82 + liftY + flutter, side * w * 0.9, -h * 0.44 + liftY + flutter);
+            ctx.lineTo(side * w * 0.8, h * 0.28 + liftY * 0.6 + flutter * 0.5);
+            ctx.quadraticCurveTo(side * w * 0.4, h * 0.05, 0, h * 0.2);
+            ctx.closePath();
+            ctx.fillStyle = "#f7ecd6";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(138, 102, 48, 0.45)";
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+
+            // Delicate antique script lines on larger books
+            if (s > 24) {
+              ctx.strokeStyle = "rgba(74, 49, 28, 0.28)";
+              ctx.lineWidth = 0.75;
+              for (let i = 1; i <= 4; i++) {
+                const frac = i / 5.5;
+                const x1 = side * w * 0.18;
+                const x2 = side * w * (0.68 - i * 0.03);
+                const yBase = (-h * 0.34 + frac * h * 0.55) + liftY * 0.6 + flutter * 0.35;
+                ctx.beginPath();
+                ctx.moveTo(x1, yBase);
+                ctx.lineTo(x2, yBase + frac * 2);
+                ctx.stroke();
+              }
+            }
+
+            ctx.restore();
+          };
+
+          // Back wing then front wing
+          drawWing(-1);
+          drawWing(1);
+
+          // Book spine center with gold bands
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.08);
+          ctx.lineTo(0, s * 0.36);
+          ctx.strokeStyle = this.palette.cover;
+          ctx.lineWidth = Math.max(2.2, s * 0.11);
+          ctx.lineCap = "round";
+          ctx.stroke();
+
+          ctx.strokeStyle = this.palette.trim;
+          ctx.lineWidth = Math.max(0.8, s * 0.035);
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.04, s * 0.03);
+          ctx.lineTo(s * 0.04, s * 0.03);
+          ctx.moveTo(-s * 0.04, s * 0.22);
+          ctx.lineTo(s * 0.04, s * 0.22);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+      }
+
+      class LoosePage {
+        constructor(opts = {}) {
+          this.layer = opts.layer ?? (Math.random() < 0.3 ? "fg" : "bg");
+          this.x = opts.x ?? rand(0, W);
+          this.y = opts.y ?? rand(0, H);
+          this.w = rand(12, 22);
+          this.h = this.w * 1.38;
+          this.vx = opts.vx ?? rand(-0.45, 0.55);
+          this.vy = opts.vy ?? rand(-0.35, -0.08);
+          this.rot = rand(0, Math.PI * 2);
+          this.vrot = rand(-0.02, 0.02);
+          this.tumble = rand(0, Math.PI * 2);
+          this.tumbleSpeed = rand(0.025, 0.055);
+          this.opacity = this.layer === "fg" ? rand(0.45, 0.78) : rand(0.25, 0.55);
+          this.life = opts.burst ? 220 : Infinity;
+        }
+
+        update() {
+          this.tumble += this.tumbleSpeed;
+          this.x += this.vx + Math.sin(this.tumble) * 0.45;
+          this.y += this.vy;
+          this.rot += this.vrot;
+          if (this.life !== Infinity) {
+            this.life -= 1;
+            this.opacity = Math.max(0, (this.life / 220) * 0.85);
+          } else {
+            if (this.y < -40) {
+              this.y = H + 30;
+              this.x = rand(0, W);
+            }
+            if (this.x < -40) this.x = W + 30;
+            if (this.x > W + 40) this.x = -30;
+          }
+        }
+
+        draw(ctx) {
+          const scaleX = Math.cos(this.tumble) * 0.85 + 0.15;
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.rotate(this.rot);
+          ctx.scale(scaleX, 1);
+          ctx.globalAlpha = this.opacity;
+
+          ctx.fillStyle = "#f2e3c2";
+          ctx.strokeStyle = "rgba(130, 92, 42, 0.45)";
+          ctx.lineWidth = 0.8;
+
+          ctx.beginPath();
+          ctx.moveTo(-this.w / 2, -this.h / 2);
+          ctx.quadraticCurveTo(0, -this.h / 2 - 3, this.w / 2, -this.h / 2);
+          ctx.lineTo(this.w / 2, this.h / 2);
+          ctx.quadraticCurveTo(0, this.h / 2 - 3, -this.w / 2, this.h / 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(85, 57, 30, 0.25)";
+          ctx.lineWidth = 0.6;
+          for (let i = -2; i <= 2; i++) {
+            const ly = i * (this.h * 0.14);
+            ctx.beginPath();
+            ctx.moveTo(-this.w * 0.32, ly);
+            ctx.lineTo(this.w * 0.32, ly);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      class DustMote {
+        constructor() {
+          this.reset(true);
+        }
+        reset(initial) {
+          this.x = rand(0, W);
+          this.y = initial ? rand(0, H) : H + 10;
+          this.r = rand(0.9, 2.6);
+          this.vy = rand(-0.35, -0.08);
+          this.vx = rand(-0.15, 0.15);
+          this.phase = rand(0, Math.PI * 2);
+          this.alpha = rand(0.2, 0.65);
+        }
+        update() {
+          this.phase += 0.025;
+          this.x += this.vx + Math.sin(this.phase) * 0.16;
+          this.y += this.vy;
+          if (this.y < -10) this.reset(false);
+        }
+        draw(ctx) {
+          const twinkle = 0.55 + Math.sin(this.phase * 1.8) * 0.45;
+          ctx.save();
+          ctx.globalAlpha = this.alpha * twinkle;
+          ctx.fillStyle = "#f9dc98";
+          ctx.shadowColor = "rgba(255, 215, 130, 0.85)";
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      class Spark {
+        constructor(x, y) {
+          const angle = rand(0, Math.PI * 2);
+          const speed = rand(0.7, 3.1);
+          this.x = x;
+          this.y = y;
+          this.vx = Math.cos(angle) * speed;
+          this.vy = Math.sin(angle) * speed - 0.6;
+          this.r = rand(1.2, 3);
+          this.life = rand(36, 75);
+          this.maxLife = this.life;
+        }
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.vx *= 0.985;
+          this.vy *= 0.985;
+          this.life -= 1;
+        }
+        draw(ctx) {
+          const a = Math.max(0, this.life / this.maxLife);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.fillStyle = "#ffebb4";
+          ctx.shadowColor = "#f0be63";
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Populate sky generously with flying antique books!
+      const initialBookCount = Math.min(34, Math.max(20, Math.floor(W / 44)));
+      for (let i = 0; i < initialBookCount; i++) {
+        books.push(new FlyingBook({ initial: true }));
+      }
+      // Sort by depth so perspective overlaps feel natural
+      books.sort((a, b) => a.depth - b.depth);
+
+      for (let i = 0; i < 24; i++) {
+        pages.push(new LoosePage());
+      }
+      for (let i = 0; i < 65; i++) {
+        dust.push(new DustMote());
+      }
+
+      // Spawn book burst helper
+      function spawnBookAt(x, y, withToast = false) {
+        if (books.length > 62) {
+          books.shift();
+        }
+        const b = new FlyingBook({
+          x,
+          y,
+          direction: Math.random() < 0.5 ? 1 : -1,
+          layer: Math.random() < 0.35 ? "fg" : "bg",
+          vy: rand(-0.45, -0.1)
+        });
+        books.push(b);
+        books.sort((a, b2) => a.depth - b2.depth);
+
+        for (let i = 0; i < 14; i++) sparks.push(new Spark(x, y));
+        for (let i = 0; i < 3; i++) {
+          pages.push(
+            new LoosePage({
+              x: x + rand(-18, 18),
+              y: y + rand(-12, 12),
+              vx: rand(-1.4, 1.4),
+              vy: rand(-1.2, -0.2),
+              burst: true,
+              layer: "fg"
+            })
+          );
+        }
+
+        if (chimesOn) playHarpNote();
+        if (withToast) showWhisper();
+      }
+
+      // Animation loop
+      function animate(t) {
+        bgCtx.clearRect(0, 0, W, H);
+        fgCtx.clearRect(0, 0, W, H);
+
+        for (const m of dust) {
+          m.update();
+          m.draw(bgCtx);
+        }
+
+        for (let i = pages.length - 1; i >= 0; i--) {
+          const p = pages[i];
+          p.update();
+          if (p.life <= 0) {
+            pages.splice(i, 1);
+            continue;
+          }
+          p.draw(p.layer === "fg" ? fgCtx : bgCtx);
+        }
+
+        for (const b of books) {
+          b.update(t);
+          b.draw(b.layer === "fg" ? fgCtx : bgCtx);
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.update();
+          if (s.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          s.draw(fgCtx);
+        }
+
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+
+      // ============================================================
+      // 2. Soft Antique Harp / Celesta Web Audio Chimes (Optional)
+      // ============================================================
+      let audioCtx = null;
+      let chimesOn = false;
+      let chimeTimer = null;
+      // Warm D major / pentatonic notes
+      const HARP_FREQS = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99];
+
+      function playHarpNote(freqOverride) {
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const freq = freqOverride || HARP_FREQS[Math.floor(Math.random() * HARP_FREQS.length)];
+
+          const osc = audioCtx.createOscillator();
+          const overtone = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const overGain = audioCtx.createGain();
+
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+
+          overtone.type = "sine";
+          overtone.frequency.setValueAtTime(freq * 2, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.055, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+
+          overGain.gain.setValueAtTime(0.0001, now);
+          overGain.gain.exponentialRampToValueAtTime(0.018, now + 0.02);
+          overGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+
+          osc.connect(gain);
+          overtone.connect(overGain);
+          gain.connect(audioCtx.destination);
+          overGain.connect(audioCtx.destination);
+
+          osc.start(now);
+          overtone.start(now);
+          osc.stop(now + 2.9);
+          overtone.stop(now + 1.5);
+        } catch (_) {
+          // Audio blocked or unsupported
+        }
+      }
+
+      // ============================================================
+      // 3. Whispers, Sky Clicks & Interactive Controls
+      // ============================================================
+      const toast = document.getElementById("whisper-toast");
+      let toastTimer = null;
+      let whisperIdx = 0;
+
+      function showWhisper(customText) {
+        toast.textContent = customText || WHISPERS[whisperIdx % WHISPERS.length];
+        if (!customText) whisperIdx += 1;
+        toast.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("visible");
+        }, 3800);
+      }
+
+      // Clicking outside the parchment folio spawns a flying book & whisper
+      document.addEventListener("click", (e) => {
+        if (
+          e.target.closest(".folio") ||
+          e.target.closest(".brass-bar") ||
+          e.target.closest(".modal-backdrop")
+        ) {
+          return;
+        }
+        spawnBookAt(e.clientX, e.clientY, true);
+      });
+
+      // Release Books button
+      document.getElementById("btn-release").addEventListener("click", () => {
+        for (let i = 0; i < 6; i++) {
+          setTimeout(() => {
+            spawnBookAt(rand(W * 0.12, W * 0.88), rand(H * 0.18, H * 0.78), i === 0);
+          }, i * 110);
+        }
+      });
+
+      // Dawn / Candlelight toggle
+      const dawnBtn = document.getElementById("btn-dawn");
+      const dawnLabel = document.getElementById("dawn-label");
+      dawnBtn.addEventListener("click", () => {
+        const isDawn = document.body.classList.toggle("dawn-mode");
+        dawnLabel.textContent = isDawn ? "Candlelit Dusk" : "Light the Suns";
+        showWhisper(
+          isDawn
+            ? "A thousand splendid suns rise behind the walls."
+            : "Back to the quiet warmth of candlelight."
+        );
+        if (chimesOn) {
+          playHarpNote(440);
+          setTimeout(() => playHarpNote(587.33), 160);
+          setTimeout(() => playHarpNote(739.99), 320);
+        }
+      });
+
+      // Chimes toggle
+      const chimeBtn = document.getElementById("btn-chime");
+      const chimeLabel = document.getElementById("chime-label");
+      chimeBtn.addEventListener("click", () => {
+        chimesOn = !chimesOn;
+        chimeLabel.textContent = chimesOn ? "Chimes: On" : "Chimes: Off";
+        if (chimesOn) {
+          playHarpNote(440);
+          setTimeout(() => playHarpNote(587.33), 240);
+          chimeTimer = setInterval(() => {
+            if (Math.random() < 0.72) playHarpNote();
+          }, 2600);
+        } else {
+          clearInterval(chimeTimer);
+        }
+      });
+
+      // Interactive Wax Seal Postscript
+      const waxBtn = document.getElementById("wax-seal-btn");
+      const waxLabel = document.getElementById("wax-label");
+      const secretNote = document.getElementById("secret-note");
+      waxBtn.addEventListener("click", () => {
+        const open = secretNote.classList.toggle("open");
+        waxBtn.setAttribute("aria-expanded", String(open));
+        waxLabel.textContent = open
+          ? "Seal the postscript again"
+          : "Break the seal for a quiet postscript";
+        if (open) {
+          const rect = waxBtn.getBoundingClientRect();
+          for (let i = 0; i < 18; i++) {
+            sparks.push(new Spark(rect.left + rect.width / 2, rect.top + 34));
+          }
+          if (chimesOn) playHarpNote(587.33);
+        }
+      });
+
+      // ============================================================
+      // 4. Personalize Dedication & URL Hash Persistence
+      // ============================================================
+      const dedicationEl = document.getElementById("dedication-text");
+      const signatureEl = document.getElementById("signature-text");
+      const secretNoteTextEl = document.getElementById("secret-note-text");
+
+      const modal = document.getElementById("modal-backdrop");
+      const inputTo = document.getElementById("input-to");
+      const inputFrom = document.getElementById("input-from");
+      const inputNote = document.getElementById("input-note");
+
+      function applyInscription({ to, from, note }) {
+        if (to && to.trim()) {
+          dedicationEl.textContent = `For ${to.trim()}, on a heavy day`;
+        } else {
+          dedicationEl.textContent = "For a dear friend, on a heavy day";
+        }
+        if (from && from.trim()) {
+          signatureEl.textContent = `With warmth, always in your corner — ${from.trim()}`;
+        } else {
+          signatureEl.textContent = "With warmth, always in your corner";
+        }
+        if (note && note.trim()) {
+          secretNoteTextEl.textContent = note.trim();
+        }
+      }
+
+      // Load from URL hash if shared (#to=Maya&from=Sal)
+      function loadFromHash() {
+        const raw = window.location.hash.replace(/^#/, "");
+        if (!raw) return;
+        const params = new URLSearchParams(raw);
+        const to = params.get("to") || "";
+        const from = params.get("from") || "";
+        const note = params.get("note") || "";
+        inputTo.value = to;
+        inputFrom.value = from;
+        if (note) inputNote.value = note;
+        applyInscription({ to, from, note });
+      }
+      loadFromHash();
+
+      document.getElementById("btn-personalize").addEventListener("click", () => {
+        if (!inputNote.value) inputNote.value = secretNoteTextEl.textContent.trim();
+        modal.classList.add("open");
+        inputTo.focus();
+      });
+
+      document.getElementById("btn-cancel-modal").addEventListener("click", () => {
+        modal.classList.remove("open");
+      });
+
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("open");
+      });
+
+      document.getElementById("btn-save-modal").addEventListener("click", () => {
+        const data = {
+          to: inputTo.value.trim(),
+          from: inputFrom.value.trim(),
+          note: inputNote.value.trim()
+        };
+        applyInscription(data);
+        const params = new URLSearchParams();
+        if (data.to) params.set("to", data.to);
+        if (data.from) params.set("from", data.from);
+        if (data.note) params.set("note", data.note);
+        try {
+          window.location.hash = params.toString();
+        } catch (_) {}
+        modal.classList.remove("open");
+        showWhisper("Folio inscribed with love.");
+      });
+    })();
+  </script>
+</body>
+</html>
